@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Document</title>
+    
+</head>
+<body>
+<center>
+    <h1>
+        hello world!
+    </h1>
+    <h1 style="background-color: blue;">
+        hii rithish
+    </h1>
+
+    <h1 style="background-color: aquamarine;">
+        welcome to csbs
+    </h1>
+
+    <button class="btn">
+        click
+    </button>
+    <h4 id="helo">
+        this is a h4
+    </h4>
+
+    <button class="btn5">
+        click
+    </button>
+
+    <h5 id="text">
+        this is s h5
+    </h5>
+    
+</center>
+</body>
+<script>
+    let elem=document.getElementsByClassName("btn")
+    elem.addEventListener("click",()=>{
+        document.getElementById("helo").style.color="red"
+    })
+
+    let elem1=document.getElementsByClassName("btn5")
+    elem1.addEventListener("dblclick",()=>{
+        document.getElementById("helo").innerText("changed")
+    })
+
+    
+    
+</script>
