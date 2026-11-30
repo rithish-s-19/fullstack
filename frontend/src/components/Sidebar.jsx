@@ -64,9 +64,19 @@ const Sidebar = () => {
           <span className="h-2 w-2 rounded-full bg-current" aria-hidden="true" />
           Settings
         </NavLink>
+        <NavLink to="/crash" className={({ isActive }) =>
+            `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
+              isActive
+                ? 'bg-indigo-50 text-indigo-700'
+                : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+            }`
+          }>
+          <span className="h-2 w-2 rounded-full bg-current" aria-hidden="true" />
+          Crash Test
+        </NavLink>
       </nav>
     </aside>
   )
 }
 
-export default Sidebar
+export default Sidebar;

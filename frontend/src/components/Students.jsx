@@ -1,41 +1,150 @@
-import { useSearchParams } from 'react-router-dom'
+import React, { useState } from 'react';
+import axios from 'axios';
 
-const Students = ({ students }) => {
-  const [searchParams] = useSearchParams()
-  const search = searchParams.get('search')?.trim().toLowerCase() ?? ''
-  const matchingStudents = students.filter((student) =>
-    [student.name, student.email, student.age, student.course]
-      .some((value) => String(value ?? '').toLowerCase().includes(search)),
-  )
+const allowedDomains = 'https://jsonplaceholder.typicode.com';
+
+const api = axios.create({
+  baseURL: allowedDomains,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+api.interceptors.request.use((config) => {
+  const url = new URL(config.url, config.baseURL);
+
+  if (url.origin !== allowedDomains) {
+    throw new Error('Request to unallowed domain');
+  }
+
+  return config;
+});
+
+export const Student = () => {
+
+  const [students, setStudents] = useState([]);
+  const [name, setname] = useState("");
+  const [email, setemail] = useState("");
+  const [id, setid] = useState("");
+
+  
+
+  // Update student
+  const updatestudent = async (id) => {
+    try {
+      const response = await api.put(`/users/${id}`, {
+
+        name: name,
+        email: email
+
+      });
+
+      setStudents(students.map((student) =>
+        student.id === Number(id)
+          ? response.data
+          : student
+      ));
+
+      setid("");
+      setname("");
+      setemail("");
+
+    } catch (error) {
+      console.error("Error updating student:", error);
+    }
+  };
+
+  // Get students
+  const getstudents = async () => {
+    try {
+      const response = await api.get("/users");
+      setStudents(response.data);
+    } catch (error) {
+      console.error("Error fetching students:", error);
+    }
+  };
+
+  // Add students
+  const addstudents = async () => {
+    try {
+      const response = await api.post("/users", {
+        name: name,
+        email: email
+      });
+
+      setStudents([...students, response.data]);
+
+      setid("");
+      setname("");
+      setemail("");
+
+    } catch (error) {
+      console.error("Error adding student:", error);
+    }
+  };
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-      <h2 className="mb-2 font-semibold text-slate-800">
-        {search ? 'Student search results' : 'Students'}
-      </h2>
-      {matchingStudents.length ? (
-        <div className="mt-4 flex flex-col gap-3">
-          {matchingStudents.map((student, index) => (
-            <article
-              key={`${student.email}-${index}`}
-              className="rounded-xl border border-slate-100 bg-slate-50 p-4"
-            >
-              <p className="font-medium text-slate-800">{student.name}</p>
-              <p className="mt-1 text-sm text-slate-600">
-                {student.email} · Age {student.age} · {student.course}
-              </p>
-            </article>
-          ))}
-        </div>
-      ) : (
-        <p className="text-sm text-slate-600">
-          {search
-            ? `No students found for "${searchParams.get('search')}".`
-            : 'No student records yet. Add a student from the dashboard to see them here.'}
-        </p>
-      )}
-    </section>
-  )
-}
+    <div className="m-4 max-w-3xl rounded-xl border border-gray-200 bg-white p-8 text-left shadow-sm">
+      <p>Students data</p>
+      <br/>
 
-export default Students
+      <button onClick={getstudents} className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
+        Get Students
+      </button>
+      <br/>
+
+      <br />
+
+      <input
+        type="number"
+        placeholder="Enter student ID"
+        value={id}
+        onChange={(e) => setid(e.target.value)} className="border border-gray-300 rounded px-2 py-1 mr-2"
+      />
+
+      <input
+        type="text"
+        placeholder="Enter name"
+        value={name}
+        onChange={(e) => setname(e.target.value)} className="border border-gray-300 rounded px-2 py-1 mr-2"
+      />
+
+      <input
+        type="email"
+        placeholder="Enter email"
+        value={email}
+        onChange={(e) => setemail(e.target.value)} className="border border-gray-300 rounded px-2 py-1 mr-2"
+      />
+<br/>
+<br/>
+<div>
+      <button onClick={addstudents} className="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded"  >
+        Add Student
+      </button>
+
+      <button onClick={()=>updatestudent(id)} className="bg-yellow-500 hover:bg-yellow-700 text-white font-bold py-2 px-4 rounded">
+        Update Student
+      </button>
+  </div>   
+
+      <ul className='p-4 m-4'>
+        {students.map((student, index) => (
+          <li key={index}>
+            <p className='font-bold'>id</p>{student.id} -
+            <p className='font-bold'>name</p>{student.name} -
+            <p className='font-bold'>email</p>{student.email}
+
+            <button onClick={()=>{setname(student.name)}} className="hover:bg-blue-700 text-black font-bold py-2 px-4 rounded">
+              Edit
+            </button>
+            <button onClick={()=>{updatestudent(student.id)}} className="hover:bg-yellow-700 text-black font-bold py-2 px-4 rounded">
+              Update
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+};
+
+export default Student;

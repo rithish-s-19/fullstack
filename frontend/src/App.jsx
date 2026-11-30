@@ -5,7 +5,9 @@ import DashBoard from './pages/DashBoard'
 import Students from './components/Students'
 import Settings from './components/Settings'
 import About from './components/About'
-import { Route, Routes } from 'react-router-dom'
+import { Link, Route, Routes } from 'react-router-dom'
+import ErrorBoundary from './components/ErrorBoundary'
+import Crash from './pages/Crash'
 
 const App = () => {
   const [students, setStudents] = useState([])
@@ -30,6 +32,33 @@ const App = () => {
             <Route path="/students" element={<Students students={students} />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/about" element={<About />} />
+            <Route
+              path="/crash"
+              element={
+                <ErrorBoundary>
+                  <Crash />
+                </ErrorBoundary>
+              }
+            />
+            <Route
+              path="*"
+              element={
+                <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                  <h1 className="text-lg font-semibold text-slate-800">
+                    Page not found
+                  </h1>
+                  <p className="mt-2 text-sm text-slate-600">
+                    The page you requested does not exist.
+                  </p>
+                  <Link
+                    className="mt-4 inline-block text-sm font-medium text-indigo-700 hover:underline"
+                    to="/"
+                  >
+                    Return to dashboard
+                  </Link>
+                </section>
+              }
+            />
           </Routes>
         </main>
       </div>
