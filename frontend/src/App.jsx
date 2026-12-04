@@ -8,6 +8,8 @@ import About from './components/About'
 import { Link, Route, Routes } from 'react-router-dom'
 import ErrorBoundary from './components/ErrorBoundary'
 import Crash from './pages/Crash'
+import Register from './pages/Register'
+import Login from './pages/Login'
 
 const App = () => {
   const [students, setStudents] = useState([])
@@ -59,6 +61,8 @@ const App = () => {
                 </section>
               }
             />
+           <Route path='/register' element={<Register/>}/>
+           <Route path="/login" element={<Login/>} />
           </Routes>
         </main>
       </div>
